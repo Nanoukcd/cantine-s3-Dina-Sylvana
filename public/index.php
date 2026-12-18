@@ -22,6 +22,61 @@ Flight::route('GET /', function () {
     ]);
 });
 
+Flight::route('POST /reserver', function () {
+       // 1. Lecture du formulaire
+    $donnees = Flight::request()->data->getData();
+
+    $client     = trim((string) ($donnees['client']     ?? ''));
+    $menu       = (string) ($donnees['menu']       ?? '');
+    $couverts   = (string) ($donnees['couverts']   ?? '');
+    $dateDebut  = (string) ($donnees['date_debut'] ?? '');
+    $dateFin    = (string) ($donnees['date_fin']   ?? '');
+    $dateJour   = (string) ($donnees['date_jour']  ?? '2026-03-02');
+
+    $pdo = Database::connexion();
+
+    // 2. Valeurs à renvoyer au formulaire (pour réaffichage)
+    $saisie = [
+        'client'      => $client,
+        'menu'        => $menu,
+        'couverts'    => $couverts,
+        'date_debut'  => $dateDebut,
+        'date_fin'    => $dateFin,
+        'date_jour'   => $dateJour,
+    ];
+
+    // 3. Paramètres communs à la vue (liste + menus + saisie + dateJour)
+    $baseParams = [
+        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+        'menus'        => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+        'saisie'       => $saisie,
+        'dateJour'     => $dateJour,
+    ];
+
+    // 4. Enregistrement — montant = 0 (niveau 1)
+    $stmt = $pdo->prepare('
+        INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+        VALUES (:client, :menu, :couverts, :date_debut, :date_fin, 0, :statut, :date_reservation)
+    ');
+    $stmt->execute([
+        ':client'           => $client,
+        ':menu'             => $menu,
+        ':couverts'         => $couverts,
+        ':date_debut'       => $dateDebut,
+        ':date_fin'         => $dateFin,
+        ':statut'           => 'confirmee',
+        ':date_reservation' => $dateJour,
+    ]);
+
+    // 5. Réaffichage avec message de succès
+    Flight::render('accueil', array_merge($baseParams, [
+        'message' => 'Réservation enregistrée pour ' . htmlspecialchars($client, ENT_QUOTES, 'UTF-8') . '.',
+        'type'    => 'succes',
+    ]));
+});
+
+
+
 // Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
 
 Flight::start();
