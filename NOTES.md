@@ -88,9 +88,9 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 
 ### Niveau 1
 
-1. 
-2. 
-3. 
+1. On ne peut pas compter seulement sur les contrôles du navigateur car ils peuvent être désactivés ou contournés. Les champs sont en texte libre, donc le serveur doit vérifier lui-même que le nom, les couverts et les dates sont corrects avant d'enregistrer.
+2. Cette règle est appliquée dans `ControleDisponibilite::couvertsReserves`, avec `WHERE statut = 'confirmee'`. Si on l'oublie, les réservations annulées seraient encore comptées et Mme Hanta pourrait refuser des demandes alors qu'il reste encore des places.
+3. Il faut vérifier les règles dans un ordre fixe pour que le premier refus soit toujours le même et que le message soit clair. Par exemple, si le nom est vide et que la date de début est le jour même, la saisie viole R1 et R3, mais c'est R1 qui doit s'afficher en premier.
 
 ### Niveau 2
 
