@@ -6,6 +6,7 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
 use App\Validation;
+use App\ControleDisponibilite;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -59,6 +60,10 @@ Flight::route('POST /reserver', function () {
     $erreur ??= Validation::r1($pdo, $client, $couverts, $menu);
     $erreur ??= Validation::r2($dateDebut, $dateFin);
     
+    // T3 : R3 (délai) puis R4 (disponibilité). Le premier refus s'affiche seul.
+    $erreur = ControleDisponibilite::verifierDelai($dateJour, $dateDebut)
+        ?? ControleDisponibilite::verifierDisponibilite($pdo, (int) $couverts, $dateDebut, $dateFin);
+
     if ($erreur !== null) {
         Flight::render('accueil', array_merge($baseParams, [
             'message' => $erreur,
