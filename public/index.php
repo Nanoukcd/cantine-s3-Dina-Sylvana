@@ -5,6 +5,7 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use App\Database;
+use App\Validation;
 
 Flight::set('flight.views.path', __DIR__ . '/../views');
 
@@ -52,6 +53,19 @@ Flight::route('POST /reserver', function () {
         'saisie'       => $saisie,
         'dateJour'     => $dateJour,
     ];
+
+        // 3b. Contrôles des règles (ordre fixe : le premier refus s'affiche seul)
+    $erreur = null;
+    $erreur ??= Validation::r1($pdo, $client, $couverts, $menu);
+    $erreur ??= Validation::r2($dateDebut, $dateFin);
+    
+    if ($erreur !== null) {
+        Flight::render('accueil', array_merge($baseParams, [
+            'message' => $erreur,
+            'type'    => 'erreur',
+        ]));
+        return; // on sort : l'INSERT en dessous n'est jamais atteint
+    }
 
     // 4. Enregistrement — montant = 0 (niveau 1)
     $stmt = $pdo->prepare('
