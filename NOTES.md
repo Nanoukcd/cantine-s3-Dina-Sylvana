@@ -2,13 +2,13 @@
 
 ## Le binôme
 
-| | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
-|---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+|            | Nom et prénom                        | Numéro d'étudiant | Identifiant GitHub ou GitLab |
+| ---------- | ------------------------------------ | ----------------- | ---------------------------- |
+| Étudiant A | RANOASY Safidimanjaka Dina           | ETU4898           | Nanoukcd                     |
+| Étudiant B | ANDRIANANDRASANA Mihajatiana Sylvana | ETU4901           | Sylvana346                   |
 
 Adresse du dépôt public : 
-
+https://github.com/Nanoukcd/cantine-s3-Dina-Sylvana
 ---
 
 ## Aide-mémoire
